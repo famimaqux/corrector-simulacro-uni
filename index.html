@@ -33,7 +33,7 @@
     <h2>1. Suba las hojas escaneadas</h2>
     <div class="row">
       <label>Examen:
-        <select id="examen"><option value="1">Examen 1 – Diagnóstico</option><option value="2">Examen 2 – Simulacro final</option></select>
+        <select id="examen"></select>
       </label>
       <details class="reglas"><summary>Reglas de calificación</summary>
         <div class="grid2">
@@ -41,7 +41,7 @@
           <label>Incorrecta <input id="ptI" type="number" step="0.5" value="-2"></label>
           <label>En blanco <input id="ptB" type="number" step="0.5" value="0"></label>
           <label>Doble marca <select id="rMult"><option value="inc">anulada, cuenta como incorrecta</option><option value="blank">anulada, sin descuento</option></select></label>
-          <label>Marca tenue <select id="rDebil"><option value="blank">no se lee (como lectora oficial)</option><option value="leer">se lee igual</option></select></label>
+          <label>Marca tenue <select id="rDebil"><option value="blank">no se cuenta hasta que el docente la valide</option><option value="leer">se cuenta automáticamente</option></select></label>
         </div>
         <p class="nota">Puntaje máximo con 60 preguntas: 600. La regla de descuento oficial de la UNI no pudo verificarse; estos valores son un criterio de práctica que puede cambiar.</p>
       </details>
@@ -57,19 +57,36 @@
   <!-- 3. Resultados -->
   <section id="resumen" class="card hidden">
     <div class="row between"><h2>2. Resumen del grupo</h2>
-      <div class="row"><button id="csv" class="sec">Descargar CSV</button><button id="limpiar" class="sec">Limpiar</button></div></div>
+      <div class="row"><button id="pdfGrupo">📄 Resultados del grupo (PDF)</button><button id="refGrupo">📝 Examen con los errores del grupo (PDF)</button>
+        <button id="practGrupo" class="sec">▶ Practicar errores del grupo</button><button id="csv" class="sec">Descargar CSV</button><button id="limpiar" class="sec">Limpiar</button></div></div>
     <div class="tabla-scroll"><table id="tResumen"><thead><tr>
-      <th>#</th><th>Alumno</th><th>Código</th><th>Examen</th><th>Correctas</th><th>Incorrectas</th><th>En blanco</th><th>Anuladas</th><th>Puntaje</th><th>Nota /20</th><th></th>
+      <th>#</th><th>Alumno</th><th>Código</th><th>Examen</th><th>Correctas</th><th>Incorrectas</th><th>En blanco</th><th>Anuladas</th><th>Puntaje</th><th>Nota /20</th><th>Revisión</th><th></th>
     </tr></thead><tbody></tbody></table></div>
   </section>
 
   <section id="detalle"></section>
+
+  <!-- Práctica en línea con las preguntas falladas -->
+  <section id="practica" class="card hidden"></section>
+
+  <!-- Banco de preguntas -->
+  <section id="banco" class="card hidden">
+    <h2>Banco de preguntas por probabilidad</h2>
+    <p>Descargue las preguntas ordenadas de las <b>casi fijas</b> (mayor probabilidad proyectada de salir en el examen IEN) hacia las de menor probabilidad.</p>
+    <div class="row">
+      <label>Examen: <select id="bancoEx"></select></label>
+      <label><input type="checkbox" id="bancoSol"> Incluir clave y solución en cada pregunta</label>
+      <button id="bancoPdf">📄 Descargar preguntas (PDF)</button>
+    </div>
+    <p class="nota">Hojas de respuestas para imprimir (A4 al 100 %): <a href="hojas/Hoja_Respuestas_Examen_1.pdf">Examen 1</a> · <a href="hojas/Hoja_Respuestas_Examen_2.pdf">Examen 2</a> · <a href="hojas/Hoja_Respuestas_Examen_3.pdf">Examen 3</a></p>
+  </section>
 </main>
 
 <footer class="wrap pie">Simulacro de práctica para postulantes IEN · Preguntas originales · No es material oficial de la UNI.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="js/omr.js"></script>
+<script src="js/pdf.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

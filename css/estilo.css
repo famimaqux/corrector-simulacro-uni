@@ -88,3 +88,71 @@ select.fix { padding: 2px 4px; font-size: 13px; }
   tr.sol { display: table-row !important; }
   tr.q { break-inside: avoid; }
 }
+/* Validación de lecturas dudosas y acciones */
+button.ok { background: var(--ok); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.mini { padding: 2px 8px; font-size: 12.5px; border-radius: 5px; background: #fff; color: var(--ink); border: 1px solid #bbb; white-space: nowrap; margin: 1px 0; }
+button.mini.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+button.mini.sec { color: var(--accent); border-color: var(--accent); }
+.dudas { background: var(--warnbg); border: 1px solid #e8c66a; border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+.dudas .nota { margin: 4px 0 8px; color: var(--warn); }
+.tdudas td { border-bottom: 1px solid #efd99a; padding: 4px 6px; vertical-align: middle; }
+.est.aviso { background: var(--warnbg); color: var(--warn); }
+.est.aprob { background: #e8eefc; color: var(--accent); }
+tr.q.duda td:first-child { box-shadow: inset 4px 0 0 #e08a00; }
+td.acc { white-space: normal; min-width: 130px; }
+.descargas { margin: 12px 0 4px; }
+.onlyprint { display: none; }
+#banco label { display: inline-flex; gap: 6px; align-items: center; }
+/* Práctica en línea */
+.pr-q { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+.pr-q.correcta { border-color: var(--ok); background: #f6fbf7; }
+.pr-q.incorrecta { border-color: var(--bad); background: #fffafa; }
+.pr-q .enun { margin: 4px 0 8px; }
+.pr-q img { max-width: 340px; width: 100%; display: block; margin: 6px 0; }
+.pr-ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 14px; }
+.pr-ops label { cursor: pointer; padding: 3px 6px; border-radius: 5px; }
+.pr-ops label:hover { background: #f2f6fc; }
+.pr-ops label.k { background: var(--okbg); color: var(--ok); font-weight: 700; }
+.pr-ops label.m { background: var(--badbg); color: var(--bad); text-decoration: line-through; }
+.pr-sol { margin-top: 8px; font-size: 14px; }
+.pr-sol ol { margin: 4px 0 0 18px; padding: 0; }
+/* Aviso de generación de PDF */
+#pdfToast { position: fixed; right: 16px; bottom: 16px; background: #12233d; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
+#pdfToast.on { opacity: 1; }
+/* Maquetación de páginas para PDF (fuera de pantalla) */
+#pdfstage { position: absolute; left: -12000px; top: 0; background: #fff; color: #111; font: 13px/1.45 system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+#pdfstage .ppage { width: 100%; background: #fff; }
+#pdfstage .pblock { padding-bottom: 10px; }
+#pdfstage h3 { font-size: 15px; margin: 6px 0 6px; padding: 4px 8px; background: #2b2b2b; color: #fff; border-radius: 3px; }
+#pdfstage .p-cab { border-bottom: 2px solid #12233d; padding-bottom: 6px; margin-bottom: 8px; }
+#pdfstage .p-t { font-size: 20px; font-weight: 700; color: #12233d; }
+#pdfstage .p-s { font-size: 12.5px; color: #333; }
+#pdfstage .p-flex { display: flex; gap: 14px; align-items: flex-start; }
+#pdfstage .p-tiles { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+#pdfstage .p-tile { border: 1px solid #ccc; border-radius: 6px; padding: 6px 10px; min-width: 120px; }
+#pdfstage .p-tile .v { font-size: 20px; font-weight: 700; }
+#pdfstage .p-tile .l { font-size: 11.5px; color: #555; }
+#pdfstage .p-calc { font-size: 12.5px; margin: 6px 0; width: 100%; }
+#pdfstage .p-calc.warn { color: #8a5a00; font-weight: 600; }
+#pdfstage .p-hoja { width: 250px; border: 1px solid #ccc; }
+#pdfstage table.pt { width: 100%; border-collapse: collapse; font-size: 12px; }
+#pdfstage table.pt th, #pdfstage table.pt td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; }
+#pdfstage table.pt th { background: #e8e8e8; }
+#pdfstage table.pt tr.e-correcta td:nth-child(5) { color: #1e7b3c; font-weight: 600; }
+#pdfstage table.pt tr.e-incorrecta td:nth-child(5), #pdfstage table.pt tr.e-anulada td:nth-child(5) { color: #b3261e; font-weight: 600; }
+#pdfstage table.clave th, #pdfstage table.clave td { text-align: center; }
+#pdfstage table.clave td { font-weight: 700; font-size: 14px; }
+#pdfstage .pq { border-bottom: 1px solid #ddd; padding: 4px 0 6px; }
+#pdfstage .pq-h { margin-bottom: 3px; }
+#pdfstage .pq-n { font-size: 14px; }
+#pdfstage .pq-meta { font-size: 11px; color: #555; }
+#pdfstage .pq-enun { margin: 2px 0 4px; }
+#pdfstage .pq-fig { max-width: 330px; display: block; margin: 4px 0; }
+#pdfstage .pq-ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2px 14px; margin: 4px 0; }
+#pdfstage .pq-ops span.k { color: #1e7b3c; font-weight: 700; }
+#pdfstage .pq-ops span.m { color: #b3261e; text-decoration: line-through; }
+#pdfstage .pq-res { font-size: 12.5px; background: #f3f3f3; padding: 3px 8px; border-radius: 4px; margin: 4px 0; }
+#pdfstage .pq-sol { font-size: 12.5px; background: #f7faf7; border-left: 3px solid #1e7b3c; padding: 4px 8px; margin-top: 4px; }
+#pdfstage .pq-sol ol { margin: 2px 0 0 18px; padding: 0; }
+@media print { .onlyprint { display: inline; } }

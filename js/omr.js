@@ -132,17 +132,27 @@
   }
 
   const MARCA = 0.45, DUDA = 0.10;
-  function decide(vals, base) {
+  // Umbrales adaptativos: con lápiz gris las marcas quedan en 0,2–0,5 (no en 0,8 como con relleno negro).
+  // Se toma el nivel típico de las marcas de la propia hoja y el umbral se fija en una fracción de él.
+  function umbrales(maxPorFila) {
+    const m = maxPorFila.filter(v => v >= 0.12).sort((a, b) => a - b);
+    const nivel = m.length >= 5 ? m[Math.floor(m.length / 2)] : 1;
+    const marca = Math.min(MARCA, Math.max(0.13, nivel * 0.4));
+    const duda = Math.min(DUDA, Math.max(0.08, marca * 0.5));
+    return { marca, duda, nivel };
+  }
+  function decide(vals, base, U) {
+    U = U || { marca: MARCA, duda: DUDA };
     const norm = vals.map(v => Math.max(0, (v - base) / Math.max(0.05, 1 - base)));
     const idx = norm.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
-    const marked = idx.filter(([v]) => v >= MARCA).map(([, i]) => i);
+    const marked = idx.filter(([v]) => v >= U.marca).map(([, i]) => i);
     if (marked.length > 1) return { marca: marked.map(i => 'ABCDE'[i]).sort().join(''), estado: 'multiple', norm };
     if (marked.length === 1) {
       // segunda marca "media": posible borrón o marca doble mal borrada
       const second = idx[1][0];
-      return { marca: 'ABCDE'[marked[0]], estado: second >= DUDA ? 'borron' : 'ok', norm };
+      return { marca: 'ABCDE'[marked[0]], estado: second >= U.duda ? 'borron' : 'ok', norm };
     }
-    if (idx[0][0] >= DUDA) return { marca: 'ABCDE'[idx[0][1]], estado: 'debil', norm };
+    if (idx[0][0] >= U.duda) return { marca: 'ABCDE'[idx[0][1]], estado: 'debil', norm };
     return { marca: '', estado: 'blanco', norm };
   }
 
@@ -164,16 +174,24 @@
     const raw = tpl.preguntas.map(row => row.map(([x, y]) => { const [u, v] = T(x, y); return darkness(g, w, h, lv, u, v, rq, true); }));
     const flat = raw.flat().slice().sort((a, b) => a - b);
     const base = flat[Math.floor(flat.length * 0.5)]; // la mayoría de óvalos están vacíos
-    const answers = raw.map(vals => Object.assign({ raw: vals }, decide(vals, base)));
+    const nrm = v => Math.max(0, (v - base) / Math.max(0.05, 1 - base));
+    const U = umbrales(raw.map(vals => Math.max(...vals.map(nrm))));
+    const answers = raw.map(vals => Object.assign({ raw: vals }, decide(vals, base, U)));
     // código
     const craw = tpl.codigo.map(col => col.map(([x, y]) => { const [u, v] = T(x, y); return darkness(g, w, h, lv, u, v, rc, true); }));
     const cflat = craw.flat().slice().sort((a, b) => a - b), cbase = cflat[Math.floor(cflat.length * 0.5)];
-    const code = craw.map(col => {
-      const norm = col.map(v => Math.max(0, (v - cbase) / Math.max(0.05, 1 - cbase)));
-      const mx = Math.max(...norm), i = norm.indexOf(mx);
-      const cnt = norm.filter(v => v >= MARCA).length;
-      return cnt === 1 ? String(i) : (cnt > 1 ? '?' : '_');
-    }).join('').replace(/_+$/, '');
+    const cnorm = craw.map(col => col.map(v => Math.max(0, (v - cbase) / Math.max(0.05, 1 - cbase))));
+    const UC = umbrales(cnorm.map(col => Math.max(...col)));
+    const codigoCols = cnorm.map(norm => {
+      const ord = norm.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+      const cnt = norm.filter(v => v >= UC.marca).length;
+      if (cnt === 1) return { d: String(ord[0][1]), estado: 'ok' };
+      if (cnt > 1) return { d: '?', estado: 'multiple' };
+      // marca tenue pero claramente dominante en la columna
+      if (ord[0][0] >= UC.duda && ord[0][0] >= 3 * ord[1][0]) return { d: String(ord[0][1]), estado: 'debil' };
+      return { d: '_', estado: 'blanco' };
+    });
+    const code = codigoCols.map(c => c.d).join('').replace(/_+$/, '');
     // orientación: zona casi vacía (derecha del código, bajo las instrucciones) vs. su simétrica (filas de respuestas)
     const dens = (x0, y0, x1, y1) => { let t = 0, n = 0;
       for (let y = y0; y <= y1; y += 4) for (let x = x0; x <= x1; x += 4) { const [u, v] = T(x, y); t += darkness(g, w, h, lv, u, v, 1.2); n++; }
@@ -181,9 +199,9 @@
     const PW = tpl.page.w, PH = tpl.page.h;
     const dA = dens(300, 252, 545, 300), dB = dens(PW - 545, PH - 300, PW - 300, PH - 252);
     const invertida = dA > dB * 1.5 + 0.01;
-    return { ok: true, thr, lv, marks, T, s, answers, code, base, invertida, dA, dB };
+    return { ok: true, thr, lv, marks, T, s, answers, code, codigoCols, umbral: U, base, invertida, dA, dB };
   }
 
-  const api = { toGray, otsu, integral, findMarks, homography, readSheet, darkness, MARCA, DUDA };
+  const api = { toGray, otsu, integral, findMarks, homography, readSheet, darkness, decide, umbrales, MARCA, DUDA };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OMR = api;
 })(this);
