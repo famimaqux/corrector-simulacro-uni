@@ -1,4 +1,4 @@
-# Corrector de Simulacros · IEN UNI 2027-1
+# Corrector de Simulacros · UNI 2027-1 (IEN y examen ordinario)
 
 Página web para corregir los simulacros de práctica (Examen 1 – Diagnóstico, Examen 2 – Simulacro final y Examen 3 – Nivel avanzado) a partir de la **hoja de respuestas escaneada**.
 

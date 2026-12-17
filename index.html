@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corrector de Simulacros IEN UNI 2027-1</title>
+<title>Corrector de Simulacros UNI 2027-1 (IEN y Ordinario)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="stylesheet" href="css/estilo.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%2312233d%22/%3E%3C/svg%3E">
@@ -11,8 +11,8 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <h1>Corrector de Simulacros · IEN UNI 2027-1</h1>
-    <p class="sub">Lectura óptica de la hoja de respuestas, calificación y corrección comentada. Material de práctica (no oficial).</p>
+    <h1>Corrector de Simulacros · UNI 2027-1</h1>
+    <p class="sub">IEN y examen ordinario (febrero 2027, 3 pruebas de 60 preguntas). Lectura óptica de la hoja de respuestas, calificación y corrección comentada. Material de práctica (no oficial).</p>
   </div>
 </header>
 
@@ -43,7 +43,7 @@
           <label>Doble marca <select id="rMult"><option value="inc">anulada, cuenta como incorrecta</option><option value="blank">anulada, sin descuento</option></select></label>
           <label>Marca tenue <select id="rDebil"><option value="blank">no se cuenta hasta que el docente la valide</option><option value="leer">se cuenta automáticamente</option></select></label>
         </div>
-        <p class="nota">Puntaje máximo con 60 preguntas: 600. La regla de descuento oficial de la UNI no pudo verificarse; estos valores son un criterio de práctica que puede cambiar.</p>
+        <p class="nota">Puntaje máximo con 60 preguntas: 600 por hoja (en el ordinario, 1800 por las 3 pruebas). La regla de descuento oficial de la UNI no pudo verificarse; estos valores son un criterio de práctica que puede cambiar.</p>
       </details>
     </div>
     <div id="drop" class="drop">
@@ -62,6 +62,7 @@
     <div class="tabla-scroll"><table id="tResumen"><thead><tr>
       <th>#</th><th>Alumno</th><th>Código</th><th>Examen</th><th>Correctas</th><th>Incorrectas</th><th>En blanco</th><th>Anuladas</th><th>Puntaje</th><th>Nota /20</th><th>Revisión</th><th></th>
     </tr></thead><tbody></tbody></table></div>
+    <div id="combinado"></div>
   </section>
 
   <section id="detalle"></section>
@@ -72,17 +73,18 @@
   <!-- Banco de preguntas -->
   <section id="banco" class="card hidden">
     <h2>Banco de preguntas por probabilidad</h2>
-    <p>Descargue las preguntas ordenadas de las <b>casi fijas</b> (mayor probabilidad proyectada de salir en el examen IEN) hacia las de menor probabilidad.</p>
+    <p>Descargue las preguntas ordenadas de las <b>casi fijas</b> (mayor probabilidad proyectada de salir en el examen) hacia las de menor probabilidad.</p>
     <div class="row">
       <label>Examen: <select id="bancoEx"></select></label>
       <label><input type="checkbox" id="bancoSol"> Incluir clave y solución en cada pregunta</label>
       <button id="bancoPdf">📄 Descargar preguntas (PDF)</button>
     </div>
-    <p class="nota">Hojas de respuestas para imprimir (A4 al 100 %): <a href="hojas/Hoja_Respuestas_Examen_1.pdf">Examen 1</a> · <a href="hojas/Hoja_Respuestas_Examen_2.pdf">Examen 2</a> · <a href="hojas/Hoja_Respuestas_Examen_3.pdf">Examen 3</a> · <a href="hojas/Hoja_Respuestas_Examen_4.pdf">Examen 4</a> · <a href="hojas/Hoja_Respuestas_Examen_5.pdf">Examen 5</a></p>
+    <p class="nota">Hojas de respuestas para imprimir (A4 al 100 %): <a href="hojas/Hoja_Respuestas_Examen_1.pdf">Examen 1</a> · <a href="hojas/Hoja_Respuestas_Examen_2.pdf">Examen 2</a> · <a href="hojas/Hoja_Respuestas_Examen_3.pdf">Examen 3</a> · <a href="hojas/Hoja_Respuestas_Examen_4.pdf">Examen 4</a> · <a href="hojas/Hoja_Respuestas_Examen_5.pdf">Examen 5</a><br>
+      Ordinario 1: <a href="hojas/Hoja_Respuestas_Examen_O1-1.pdf">Prueba 1 (AA y Humanidades)</a> · <a href="hojas/Hoja_Respuestas_Examen_O1-2.pdf">Prueba 2 (Matemática)</a> · <a href="hojas/Hoja_Respuestas_Examen_O1-3.pdf">Prueba 3 (Física y Química)</a></p>
   </section>
 </main>
 
-<footer class="wrap pie">Simulacro de práctica para postulantes IEN · Preguntas originales · No es material oficial de la UNI.</footer>
+<footer class="wrap pie">Simulacros de práctica para postulantes UNI (IEN y ordinario) · Preguntas originales · No es material oficial de la UNI.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="js/omr.js"></script>

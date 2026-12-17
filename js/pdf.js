@@ -58,7 +58,7 @@
       const n = pdf.getNumberOfPages();
       for (let i = 1; i <= n; i++) {
         pdf.setPage(i); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(90);
-        pdf.text(opts.title || '', ML, 10); pdf.text('Simulacro IEN UNI 2027-1 · material de práctica', PW - ML, 10, { align: 'right' });
+        pdf.text(opts.title || '', ML, 10); pdf.text('Simulacros UNI 2027-1 · material de práctica', PW - ML, 10, { align: 'right' });
         pdf.setDrawColor(180); pdf.line(ML, 11.5, PW - ML, 11.5);
         pdf.text(`Página ${i} de ${n}`, PW / 2, PH - 7, { align: 'center' });
       }

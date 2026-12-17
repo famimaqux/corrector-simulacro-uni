@@ -1,4 +1,4 @@
-/* Corrector de simulacros IEN UNI – lógica de la página. */
+/* Corrector de simulacros UNI 2027-1 (IEN y examen ordinario) – lógica de la página. */
 (function () {
   'use strict';
   const $ = (s, el = document) => el.querySelector(s);
@@ -24,7 +24,7 @@
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const hoy = () => new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
   const slug = s => String(s || 'alumno').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'alumno';
-  const examenes = () => Object.keys(DATA || {}).sort();
+  const examenes = () => Object.keys(DATA || {}).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
   // probabilidad proyectada (0-100) a partir de la etiqueta de patrón: "Casi fija (prob. proyectada 62 %)"
   const prob = q => { const m = /(\d+)\s*%/.exec(q.patron || ''); return m ? +m[1] : 0; };
   const esFija = q => /casi fija/i.test(q.patron || '');
@@ -46,11 +46,11 @@
       sessionStorage.setItem('ienpwd', pwd);
       $('#acceso').classList.add('hidden'); $('#carga').classList.remove('hidden'); $('#banco').classList.remove('hidden');
       const opts = examenes().map(k => `<option value="${k}">${esc(tituloCorto(k))}</option>`).join('');
-      $('#examen').innerHTML = opts;
+      $('#examen').innerHTML = opts; $('#examen').value = examenes().slice(-1)[0];
       $('#bancoEx').innerHTML = opts + '<option value="todos">Todos los exámenes</option>';
     } catch (e) { console.error(e); msg.textContent = silent ? '' : 'Clave incorrecta.'; sessionStorage.removeItem('ienpwd'); }
   }
-  const tituloCorto = k => `Examen ${k} – ` + (DATA[k].titulo.split('–')[1] || '').trim().toLowerCase().replace(/^./, c => c.toUpperCase());
+  const tituloCorto = k => DATA[k].corto ? `${k} – ${DATA[k].corto}` : `Examen ${k} – ` + (DATA[k].titulo.split('–')[1] || '').trim().toLowerCase().replace(/^./, c => c.toUpperCase());
   $('#fAcceso').addEventListener('submit', e => { e.preventDefault(); doUnlock($('#pwd').value); });
   if (sessionStorage.getItem('ienpwd')) doUnlock(sessionStorage.getItem('ienpwd'), true);
 
@@ -197,6 +197,33 @@
         <td>${e.dudas ? `<span class="est aviso">${e.dudas} por validar</span>` : '<span class="meta">—</span>'}</td><td><a href="#det${res.id}">ver</a></td>`;
       tb.appendChild(tr);
     });
+    renderOrdinario();
+  }
+
+  // Resultado combinado del examen ordinario: une las 3 pruebas (AA y Humanidades, Matemática, Física y Química)
+  // de un mismo alumno (por código, o por nombre si no hay código) dentro del mismo simulacro.
+  function renderOrdinario() {
+    const box = $('#combinado'); if (!box) return;
+    const grupos = new Map();
+    RES.forEach(res => {
+      const ex = DATA[res.examen]; if (!ex || !ex.ordinario) return;
+      const quien = (res.codigo || res.nombre || res.archivo || '').trim();
+      const id = ex.grupo + '|' + quien;
+      const g = grupos.get(id) || { grupo: ex.grupo, quien, nombre: res.nombre, pr: {} };
+      g.pr[ex.prueba] = evaluar(res); if (res.nombre) g.nombre = res.nombre; grupos.set(id, g);
+    });
+    if (!grupos.size) { box.innerHTML = ''; return; }
+    const nom = { 1: 'P1 · AA y Hum.', 2: 'P2 · Matemática', 3: 'P3 · Fís. y Quím.' };
+    const filas = [...grupos.values()].map(g => {
+      const ps = [1, 2, 3].map(p => g.pr[p]);
+      const hechas = ps.filter(Boolean), pts = hechas.reduce((s, e) => s + e.pts, 0), max = hechas.reduce((s, e) => s + e.max, 0);
+      const prom = hechas.length ? hechas.reduce((s, e) => s + e.nota, 0) / hechas.length : 0;
+      return `<tr><td>${esc(g.grupo)}</td><td>${esc(g.nombre || g.quien || '—')}</td>${ps.map(e => `<td class="num">${e ? fmt(e.nota) : '<span class="meta">falta</span>'}</td>`).join('')}
+        <td class="num"><b>${fmt(pts)}</b> / ${max}</td><td class="num"><b>${fmt(prom)}</b></td><td>${hechas.length === 3 ? 'completo' : `${hechas.length} de 3 pruebas`}</td></tr>`;
+    }).join('');
+    box.innerHTML = `<h3>Examen ordinario: resultado de las 3 pruebas</h3>
+      <div class="tabla-scroll"><table><thead><tr><th>Simulacro</th><th>Alumno</th>${[1, 2, 3].map(p => `<th>${nom[p]} (/20)</th>`).join('')}<th>Puntaje total</th><th>Promedio /20</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table></div>
+      <p class="nota">Se juntan las hojas del mismo alumno (por código; si no hay código, por nombre). El promedio da el mismo peso a cada prueba: la ponderación oficial de la UNI por prueba no pudo verificarse.</p>`;
   }
 
   function dibujarHoja(cv, res, ev, done) {
@@ -485,7 +512,7 @@
     lista.sort((a, b) => (esFija(b.q) - esFija(a.q)) || prob(b.q) - prob(a.q) || b.q.dif - a.q.dif || a.ex.localeCompare(b.ex) || a.q.n - b.q.n);
     const titulo = `Preguntas ordenadas por probabilidad – ${sel === 'todos' ? 'todos los exámenes' : 'Examen ' + sel}`;
     const blocks = [{ html: cab(titulo, `${lista.length} preguntas · ${hoy()}`) +
-      `<p class="p-calc">Orden: primero las preguntas de temas <b>casi fijos</b> (presentes en al menos el 70 % de los procesos analizados) y luego el resto, de mayor a menor probabilidad proyectada de aparición en el examen IEN. ${conSol ? 'Cada pregunta incluye su clave y solución.' : 'La clave está al final.'}</p>` }];
+      `<p class="p-calc">Orden: primero las preguntas de temas <b>casi fijos</b> (presentes en al menos el 70 % de los procesos analizados) y luego el resto, de mayor a menor probabilidad proyectada de aparición (en el IEN para los Exámenes 1-5 y en el examen ordinario para los simulacros «O»). ${conSol ? 'Cada pregunta incluye su clave y solución.' : 'La clave está al final.'}</p>` }];
     let grupo = '';
     lista.forEach((x, i) => {
       const g = esFija(x.q) ? 'Temas casi fijos' : prob(x.q) >= 30 ? 'Temas proyectados (probabilidad ≥ 30 %)' : 'Temas complementarios';
